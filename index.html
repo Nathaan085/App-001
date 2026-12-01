@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu Planejamento Financeiro</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2447a8;--green:#168451;--amber:#a56608;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#172554;color:white;padding:22px 18px 26px}header .wrap,main{max-width:760px;margin:auto}
+h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbe5ff;font-size:14px}
+main{padding:16px;display:grid;gap:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.stat span,.muted{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:21px;margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+button,select,input{font:inherit}button{cursor:pointer}
+.tab{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 5px;color:var(--ink);font-weight:650}
+.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h2{font-size:18px;margin:0 0 12px}.card h2{margin-bottom:12px}
+.pill{font-size:12px;border-radius:20px;padding:4px 9px;background:#eef2f7;color:#475467;white-space:nowrap}
+.progress{height:8px;border-radius:20px;background:#edf0f5;overflow:hidden;margin:8px 0 15px}.bar{height:100%;background:var(--green);width:0}
+.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}.task input{width:20px;height:20px;accent-color:var(--green);flex-shrink:0}
+.task .desc{flex:1}.task .desc b{display:block;font-size:15px}.task .desc small{color:var(--muted)}
+.task .amount{font-weight:650;white-space:nowrap}.task.done .desc b{text-decoration:line-through;color:#7b8494}
+.totals{border-top:1px solid var(--line);padding-top:12px;margin-top:5px;display:grid;gap:8px}
+.total-line{display:flex;justify-content:space-between;gap:10px}.total-line strong{font-variant-numeric:tabular-nums}
+.highlight{font-size:21px;font-weight:750}
+.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.debtrow{padding:10px 0;border-top:1px solid var(--line)}.debtrow:first-of-type{border-top:0}
+input[type=number]{width:115px;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;color:var(--ink)}
+.primary{border:0;background:var(--blue);color:white;border-radius:10px;padding:10px 13px;font-weight:650}
+details summary{cursor:pointer;font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 16px 28px}
+@media(min-width:600px){main{padding:22px}.stat,.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Meu Planejamento</h1><p>Controle de dívidas, pagamentos e metas</p></div></header>
+<main>
+ <section class="stats">
+  <div class="stat"><span>Salário líquido normal</span><strong>R$ 1.574,00</strong></div>
+  <div class="stat"><span>Cartão planejado</span><strong>R$ 300/mês</strong></div>
+ </section>
+ <section class="card">
+  <div class="row"><h2 style="margin:0">Planejamento mensal</h2><span class="pill" id="count">0/6 pagos</span></div>
+  <div class="tabs" role="tablist" aria-label="Selecionar mês" style="margin:14px 0">
+   <button class="tab active" data-month="Dezembro">Dez</button><button class="tab" data-month="Janeiro">Jan</button><button class="tab" data-month="Fevereiro">Fev</button><button class="tab" data-month="Março">Mar</button>
+  </div>
+  <div class="row"><b id="monthTitle">Dezembro</b><span class="muted" id="income">Salário: R$ 1.224,00</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div id="tasks"></div>
+  <div class="totals">
+   <div class="total-line"><span class="muted">Total planejado</span><strong id="planned">R$ 1.096,96</strong></div>
+   <div class="total-line"><span class="muted">Marcado como pago</span><strong id="paidTotal">R$ 0,00</strong></div>
+   <div class="total-line"><b>Sobra prevista</b><strong class="highlight" id="left">R$ 127,04</strong></div>
+  </div>
+  <p class="note">A sobra é uma previsão baseada no salário e nos valores planejados. As marcações não alteram automaticamente essa previsão.</p>
+ </section>
+ <section class="card">
+  <h2>Dívidas já quitadas</h2>
+  <div class="row debtrow"><span>Nubank — fatura anterior</span><span class="pill">Pago · R$ 450,03</span></div>
+  <div class="row debtrow"><span>Facio</span><span class="pill">Pago · R$ 182,79</span></div>
+  <div class="row debtrow"><span>Fone — duas parcelas</span><span class="pill">Pago · R$ 123,63</span></div>
+  <div class="row debtrow"><span>Xbox — parcela 1</span><span class="pill">Pago · R$ 524,53</span></div>
+  <div class="row debtrow"><span>G200 — parcela 1</span><span class="pill">Pago · R$ 127,86</span></div>
+ </section>
+ <section class="card">
+  <h2>Caixa — deixar por último</h2>
+  <div class="row"><span class="muted">Saldo estimado</span><strong>R$ 1.200,00</strong></div>
+  <p class="note">Plano: não fazer pagamentos parciais agora. Acumular o dinheiro para tentar quitar de uma vez. Atualize o saldo quando confirmar o valor.</p>
+ </section>
+ <section class="card">
+  <h2>Editar valores e registrar antecipações</h2>
+  <p class="muted">Se antecipar uma parcela com desconto, altere o valor daquela parcela para o valor efetivamente pago e marque como paga.</p>
+  <div class="actions"><button class="secondary" id="editValues">Editar valores deste mês</button><button class="secondary" id="reset">Zerar marcações</button></div>
+  <div id="editor" hidden style="margin-top:12px"></div>
+ </section>
+ <section class="card">
+  <h2>Backup dos dados</h2>
+  <p class="muted">Exporte um arquivo JSON com suas marcações e valores editados, ou importe um backup anterior. Faça um backup antes de trocar de aparelho ou desinstalar o app.</p>
+  <div class="actions"><button class="primary" id="exportBackup">Exportar backup</button><button class="secondary" id="importBackup">Importar backup</button></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="note" id="backupStatus" role="status"></p>
+ </section>
+ <section class="card">
+  <h2>Depois de quitar as dívidas</h2>
+  <div class="row debtrow"><span>Reserva</span><b>R$ 124/mês</b></div>
+  <div class="row debtrow"><span>Minha moto</span><b>R$ 500/mês</b></div>
+  <div class="row debtrow"><span>Acumular — caixinha 115% CDI</span><b>R$ 500/mês</b></div>
+  <p class="note">Distribuição planejada: R$ 1.124 por mês. O saldo e os rendimentos reais ficam no Nubank.</p>
+ </section>
+ <section class="card">
+  <details><summary>Premissas e pontos para confirmar</summary>
+   <ul class="muted">
+    <li>Dezembro: salário previsto de R$ 1.224 após o desconto de R$ 350 do adiantamento do GTA 6.</li>
+    <li>Janeiro a março: salário líquido de R$ 1.574.</li>
+    <li>Xbox: parcelas projetadas a R$ 536,35; as ofertas de antecipação podem mudar o valor.</li>
+    <li>Cartão: orçamento de R$ 300 por mês durante o plano.</li>
+    <li>Projeção de sobras dezembro–março: R$ 1.140,95, antes de ajustes por descontos e valores reais. A estimativa da Caixa é R$ 1.200,00.</li>
+    <li>Confirme vencimentos e saldos com cada credor antes de pagar.</li>
+   </ul>
+  </details>
+ </section>
+</main>
+<footer>Os dados ficam salvos automaticamente neste aparelho. Use "Exportar backup" se for trocar de aparelho ou limpar os dados do app.</footer>
+<script>
+const plans={
+"Dezembro":{income:1224,items:[["Jeitto",472.50,"jeitto"],["Blipay",223.98,"blipay"],["MH",16.90,"mh"],["G200 — parcela 2",127.86,"g2"],["G200 — parcela 3",127.86,"g3"],["G200 — parcela 4",127.86,"g4"]]},
+"Janeiro":{income:1574,items:[["Koin",662.69,"koin"],["Xbox — parcela 2",536.35,"x2"],["Cartão de crédito",300,"c1"]]},
+"Fevereiro":{income:1574,items:[["Xbox — parcela 3",536.35,"x3"],["Xbox — parcela 4",536.35,"x4"],["Cartão de crédito",300,"c2"]]},
+"Março":{income:1574,items:[["Xbox — parcela 5",536.35,"x5"],["Cartão de crédito",300,"c3"]]}
+};
+const fmt=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let state={month:"Dezembro",paid:{},values:{}};
+try{state={...state,...JSON.parse(localStorage.getItem("meuPlanejamentoFinanceiro")||"{}")};}catch(e){}
+function save(){localStorage.setItem("meuPlanejamentoFinanceiro",JSON.stringify(state))}
+function amount(id,base){return Number(state.values[id]??base)}
+function render(){
+ const p=plans[state.month],items=p.items.map(([name,val,id])=>({name,val:amount(id,val),id}));
+ const total=items.reduce((s,x)=>s+x.val,0),paid=items.filter(x=>state.paid[x.id]).reduce((s,x)=>s+x.val,0),count=items.filter(x=>state.paid[x.id]).length;
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.month===state.month));
+ document.getElementById("monthTitle").textContent=state.month;
+ document.getElementById("income").textContent="Salário: "+fmt(p.income);
+ document.getElementById("count").textContent=`${count}/${items.length} pagos`;
+ document.getElementById("bar").style.width=(count/items.length*100)+"%";
+ document.getElementById("tasks").innerHTML=items.map(x=>`<label class="task ${state.paid[x.id]?"done":""}"><input type="checkbox" data-id="${x.id}" ${state.paid[x.id]?"checked":""}><span class="desc"><b>${x.name}</b><small>${state.paid[x.id]?"Pagamento marcado como realizado":"Ainda pendente"}</small></span><span class="amount">${fmt(x.val)}</span></label>`).join("");
+ document.getElementById("planned").textContent=fmt(total);
+ document.getElementById("paidTotal").textContent=fmt(paid);
+ document.getElementById("left").textContent=fmt(p.income-total);
+ document.querySelectorAll("#tasks input").forEach(el=>el.addEventListener("change",()=>{state.paid[el.dataset.id]=el.checked;save();render()}));
+ document.getElementById("editor").hidden=true;
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{state.month=b.dataset.month;save();render()}));
+document.getElementById("editValues").addEventListener("click",()=>{
+ const p=plans[state.month],ed=document.getElementById("editor");ed.hidden=false;
+ ed.innerHTML=p.items.map(([name,val,id])=>`<div class="debtrow row"><label for="v_${id}" style="flex:1">${name}</label><input id="v_${id}" type="number" min="0" step=".01" value="${amount(id,val).toFixed(2)}" data-value-id="${id}"></div>`).join("")+'<button class="primary" id="saveValues" style="margin-top:12px">Salvar valores</button>';
+ document.getElementById("saveValues").addEventListener("click",()=>{ed.querySelectorAll("[data-value-id]").forEach(i=>{state.values[i.dataset.valueId]=Number(i.value)||0});save();render()});
+});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Apagar todas as marcações de pagamento? Os valores editados serão mantidos.")){state.paid={};save();render()}});
+render();
+</script>
+<script>
+/* Backup, importação e espelhamento nativo.
+   Carregado DEPOIS de app.js (que permanece inalterado). */
+(function(){
+ "use strict";
+ var KEY="meuPlanejamentoFinanceiro", APP_ID="meuPlanejamentoFinanceiro";
+ var A=window.Android||null;
+ var statusEl=document.getElementById("backupStatus");
+ function say(msg,ok){statusEl.textContent=msg;statusEl.style.color=ok===false?"var(--red)":"var(--green)";}
+
+ var validIds={};
+ Object.keys(plans).forEach(function(m){plans[m].items.forEach(function(it){validIds[it[2]]=true;});});
+
+ // Valida e normaliza um estado. Retorna null se inválido.
+ function sanitize(d){
+  if(!d||typeof d!=="object"||Array.isArray(d))return null;
+  var out={month:"Dezembro",paid:{},values:{}};
+  if(typeof d.month==="string"&&plans[d.month])out.month=d.month;
+  if(d.paid!==undefined){
+   if(!d.paid||typeof d.paid!=="object"||Array.isArray(d.paid))return null;
+   for(var k in d.paid){if(validIds[k]){if(typeof d.paid[k]!=="boolean")return null;out.paid[k]=d.paid[k];}}
+  }
+  if(d.values!==undefined){
+   if(!d.values||typeof d.values!=="object"||Array.isArray(d.values))return null;
+   for(var v in d.values){if(validIds[v]){var n=Number(d.values[v]);if(!isFinite(n)||n<0)return null;out.values[v]=n;}}
+  }
+  return out;
+ }
+
+ // Salvamento automático: o save() original continua gravando no localStorage;
+ // aqui espelhamos também no armazenamento nativo (SharedPreferences).
+ var origSave=save;
+ save=function(){origSave();mirror();};
+ function mirror(){try{if(A)A.mirrorState(JSON.stringify(state));}catch(e){}}
+
+ // Restauração: se o WebView perdeu o localStorage, recupera do espelho nativo.
+ try{
+  if(A&&!localStorage.getItem(KEY)){
+   var m=A.loadMirror();
+   if(m){var s=sanitize(JSON.parse(m));if(s){state=s;localStorage.setItem(KEY,JSON.stringify(state));render();}}
+  }else if(A){mirror();}
+ }catch(e){}
+
+ function pad(n){return (n<10?"0":"")+n;}
+ function exportBackup(){
+  var now=new Date();
+  var payload={app:APP_ID,version:1,exportedAt:now.toISOString(),data:state};
+  var json=JSON.stringify(payload,null,2);
+  var name="meu-planejamento-backup-"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+".json";
+  if(A){A.exportBackup(json,name);return;}
+  var blob=new Blob([json],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  say("Backup exportado: "+name);
+ }
+ function applyImport(text){
+  var obj;
+  try{obj=JSON.parse(text);}catch(e){say("Arquivo inválido: não é um JSON.",false);return;}
+  var raw=(obj&&obj.app===APP_ID&&obj.data)?obj.data:obj;
+  var s=sanitize(raw);
+  if(!s){say("Backup inválido ou de outro aplicativo. Nada foi alterado.",false);return;}
+  if(!confirm("Importar este backup? Isso substitui as marcações e valores atuais."))return;
+  state=s;save();render();say("Backup importado com sucesso.");
+ }
+ // chamados pelo código nativo
+ window.__onBackupSaved=function(name){say("Backup salvo: "+name);};
+ window.__onBackupError=function(msg){say(msg,false);};
+ window.__onImportText=applyImport;
+
+ document.getElementById("exportBackup").addEventListener("click",exportBackup);
+ document.getElementById("importBackup").addEventListener("click",function(){
+  if(A){A.requestImport();}else{document.getElementById("importFile").click();}
+ });
+ document.getElementById("importFile").addEventListener("change",function(ev){
+  var f=ev.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){applyImport(String(r.result));};
+  r.onerror=function(){say("Não foi possível ler o arquivo.",false);};
+  r.readAsText(f);ev.target.value="";
+ });
+})();
+</script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body></html>
