@@ -1,232 +1,109 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#172554">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Meu Planejamento Financeiro</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#e5e9f0;--blue:#2447a8;--green:#168451;--amber:#a56608;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:#172554;color:white;padding:22px 18px 26px}header .wrap,main{max-width:760px;margin:auto}
-h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbe5ff;font-size:14px}
-main{padding:16px;display:grid;gap:14px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
-.stat span,.muted{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:21px;margin-top:4px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-button,select,input{font:inherit}button{cursor:pointer}
-.tab{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 5px;color:var(--ink);font-weight:650}
-.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h2{font-size:18px;margin:0 0 12px}.card h2{margin-bottom:12px}
-.pill{font-size:12px;border-radius:20px;padding:4px 9px;background:#eef2f7;color:#475467;white-space:nowrap}
-.progress{height:8px;border-radius:20px;background:#edf0f5;overflow:hidden;margin:8px 0 15px}.bar{height:100%;background:var(--green);width:0}
-.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line)}
-.task:first-of-type{border-top:0}.task input{width:20px;height:20px;accent-color:var(--green);flex-shrink:0}
-.task .desc{flex:1}.task .desc b{display:block;font-size:15px}.task .desc small{color:var(--muted)}
-.task .amount{font-weight:650;white-space:nowrap}.task.done .desc b{text-decoration:line-through;color:#7b8494}
-.totals{border-top:1px solid var(--line);padding-top:12px;margin-top:5px;display:grid;gap:8px}
-.total-line{display:flex;justify-content:space-between;gap:10px}.total-line strong{font-variant-numeric:tabular-nums}
-.highlight{font-size:21px;font-weight:750}
-.note{font-size:12px;color:var(--muted);margin:10px 0 0}
-.debtrow{padding:10px 0;border-top:1px solid var(--line)}.debtrow:first-of-type{border-top:0}
-input[type=number]{width:115px;padding:7px;border:1px solid var(--line);border-radius:8px;text-align:right}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;color:var(--ink)}
-.primary{border:0;background:var(--blue);color:white;border-radius:10px;padding:10px 13px;font-weight:650}
-details summary{cursor:pointer;font-weight:650}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 16px 28px}
-@media(min-width:600px){main{padding:22px}.stat,.card{padding:18px}}
-</style>
-</head>
-<body>
-<header><div class="wrap"><h1>Meu Planejamento</h1><p>Controle de dívidas, pagamentos e metas</p></div></header>
-<main>
- <section class="stats">
-  <div class="stat"><span>Salário líquido normal</span><strong>R$ 1.574,00</strong></div>
-  <div class="stat"><span>Cartão planejado</span><strong>R$ 300/mês</strong></div>
- </section>
- <section class="card">
-  <div class="row"><h2 style="margin:0">Planejamento mensal</h2><span class="pill" id="count">0/6 pagos</span></div>
-  <div class="tabs" role="tablist" aria-label="Selecionar mês" style="margin:14px 0">
-   <button class="tab active" data-month="Dezembro">Dez</button><button class="tab" data-month="Janeiro">Jan</button><button class="tab" data-month="Fevereiro">Fev</button><button class="tab" data-month="Março">Mar</button>
-  </div>
-  <div class="row"><b id="monthTitle">Dezembro</b><span class="muted" id="income">Salário: R$ 1.224,00</span></div>
-  <div class="progress"><div class="bar" id="bar"></div></div>
-  <div id="tasks"></div>
-  <div class="totals">
-   <div class="total-line"><span class="muted">Total planejado</span><strong id="planned">R$ 1.096,96</strong></div>
-   <div class="total-line"><span class="muted">Marcado como pago</span><strong id="paidTotal">R$ 0,00</strong></div>
-   <div class="total-line"><b>Sobra prevista</b><strong class="highlight" id="left">R$ 127,04</strong></div>
-  </div>
-  <p class="note">A sobra é uma previsão baseada no salário e nos valores planejados. As marcações não alteram automaticamente essa previsão.</p>
- </section>
- <section class="card">
-  <h2>Dívidas já quitadas</h2>
-  <div class="row debtrow"><span>Nubank — fatura anterior</span><span class="pill">Pago · R$ 450,03</span></div>
-  <div class="row debtrow"><span>Facio</span><span class="pill">Pago · R$ 182,79</span></div>
-  <div class="row debtrow"><span>Fone — duas parcelas</span><span class="pill">Pago · R$ 123,63</span></div>
-  <div class="row debtrow"><span>Xbox — parcela 1</span><span class="pill">Pago · R$ 524,53</span></div>
-  <div class="row debtrow"><span>G200 — parcela 1</span><span class="pill">Pago · R$ 127,86</span></div>
- </section>
- <section class="card">
-  <h2>Caixa — deixar por último</h2>
-  <div class="row"><span class="muted">Saldo estimado</span><strong>R$ 1.200,00</strong></div>
-  <p class="note">Plano: não fazer pagamentos parciais agora. Acumular o dinheiro para tentar quitar de uma vez. Atualize o saldo quando confirmar o valor.</p>
- </section>
- <section class="card">
-  <h2>Editar valores e registrar antecipações</h2>
-  <p class="muted">Se antecipar uma parcela com desconto, altere o valor daquela parcela para o valor efetivamente pago e marque como paga.</p>
-  <div class="actions"><button class="secondary" id="editValues">Editar valores deste mês</button><button class="secondary" id="reset">Zerar marcações</button></div>
-  <div id="editor" hidden style="margin-top:12px"></div>
- </section>
- <section class="card">
-  <h2>Backup dos dados</h2>
-  <p class="muted">Exporte um arquivo JSON com suas marcações e valores editados, ou importe um backup anterior. Faça um backup antes de trocar de aparelho ou desinstalar o app.</p>
-  <div class="actions"><button class="primary" id="exportBackup">Exportar backup</button><button class="secondary" id="importBackup">Importar backup</button></div>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <p class="note" id="backupStatus" role="status"></p>
- </section>
- <section class="card">
-  <h2>Depois de quitar as dívidas</h2>
-  <div class="row debtrow"><span>Reserva</span><b>R$ 124/mês</b></div>
-  <div class="row debtrow"><span>Minha moto</span><b>R$ 500/mês</b></div>
-  <div class="row debtrow"><span>Acumular — caixinha 115% CDI</span><b>R$ 500/mês</b></div>
-  <p class="note">Distribuição planejada: R$ 1.124 por mês. O saldo e os rendimentos reais ficam no Nubank.</p>
- </section>
- <section class="card">
-  <details><summary>Premissas e pontos para confirmar</summary>
-   <ul class="muted">
-    <li>Dezembro: salário previsto de R$ 1.224 após o desconto de R$ 350 do adiantamento do GTA 6.</li>
-    <li>Janeiro a março: salário líquido de R$ 1.574.</li>
-    <li>Xbox: parcelas projetadas a R$ 536,35; as ofertas de antecipação podem mudar o valor.</li>
-    <li>Cartão: orçamento de R$ 300 por mês durante o plano.</li>
-    <li>Projeção de sobras dezembro–março: R$ 1.140,95, antes de ajustes por descontos e valores reais. A estimativa da Caixa é R$ 1.200,00.</li>
-    <li>Confirme vencimentos e saldos com cada credor antes de pagar.</li>
-   </ul>
-  </details>
- </section>
-</main>
-<footer>Os dados ficam salvos automaticamente neste aparelho. Use "Exportar backup" se for trocar de aparelho ou limpar os dados do app.</footer>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{background:#172554;color:#fff;padding:20px 18px 22px}header .w,main{max-width:760px;margin:auto}h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:#dbe5ff;font-size:14px}
+main{padding:14px;display:grid;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+h2{font-size:18px;margin:0 0 10px}.muted,small{color:var(--muted);font-size:13px}button,select,input{font:inherit}button{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.big{font-size:26px;font-weight:750}
+.progress{height:8px;border-radius:20px;background:#edf0f5;overflow:hidden;margin:8px 0 10px}.bar{height:100%;background:var(--green)}
+.task,.it{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}.task:first-of-type,.it:first-of-type{border-top:0}
+.task input{width:22px;height:22px;accent-color:var(--green);flex-shrink:0}.ed{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.desc b{display:block;font-size:15px}.amount{font-weight:650;white-space:nowrap}.task.done .desc b{text-decoration:line-through;color:#7b8494}
+.tl{display:flex;justify-content:space-between;padding:4px 0}.red{color:var(--red)}.amb{color:var(--amber)}.pos{color:var(--green)}
+.primary{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 13px;font-weight:650}.secondary{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--ink)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.alert{background:#fff4e5;border:1px solid #f5c98b;border-radius:16px;padding:12px 15px}.alert.r{background:#fdecea;border-color:#f3b4ad}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{border:0;background:none;padding:14px 4px;font-weight:650;color:var(--muted)}nav button.on{color:var(--blue);box-shadow:inset 0 3px var(--blue)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px)}dialog::backdrop{background:#0008}
+dialog label{display:block;margin:10px 0;font-size:13px;color:var(--muted)}dialog input:not([type=checkbox]),select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+dialog label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}svg text{font-size:10px;fill:#667085}
+</style></head><body>
+<header><div class="w"><h1>Meu Planejamento</h1><p>Controle de dívidas, pagamentos e metas</p></div></header>
+<main id="app"></main>
+<nav><button data-a="tab" data-i="mes">Mês</button><button data-a="tab" data-i="cx">Caixinhas</button><button data-a="tab" data-i="bk">Backup</button></nav>
+<input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
-const plans={
-"Dezembro":{income:1224,items:[["Jeitto",472.50,"jeitto"],["Blipay",223.98,"blipay"],["MH",16.90,"mh"],["G200 — parcela 2",127.86,"g2"],["G200 — parcela 3",127.86,"g3"],["G200 — parcela 4",127.86,"g4"]]},
-"Janeiro":{income:1574,items:[["Koin",662.69,"koin"],["Xbox — parcela 2",536.35,"x2"],["Cartão de crédito",300,"c1"]]},
-"Fevereiro":{income:1574,items:[["Xbox — parcela 3",536.35,"x3"],["Xbox — parcela 4",536.35,"x4"],["Cartão de crédito",300,"c2"]]},
-"Março":{income:1574,items:[["Xbox — parcela 5",536.35,"x5"],["Cartão de crédito",300,"c3"]]}
-};
-const fmt=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-let state={month:"Dezembro",paid:{},values:{}};
-try{state={...state,...JSON.parse(localStorage.getItem("meuPlanejamentoFinanceiro")||"{}")};}catch(e){}
-function save(){localStorage.setItem("meuPlanejamentoFinanceiro",JSON.stringify(state))}
-function amount(id,base){return Number(state.values[id]??base)}
-function render(){
- const p=plans[state.month],items=p.items.map(([name,val,id])=>({name,val:amount(id,val),id}));
- const total=items.reduce((s,x)=>s+x.val,0),paid=items.filter(x=>state.paid[x.id]).reduce((s,x)=>s+x.val,0),count=items.filter(x=>state.paid[x.id]).length;
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.month===state.month));
- document.getElementById("monthTitle").textContent=state.month;
- document.getElementById("income").textContent="Salário: "+fmt(p.income);
- document.getElementById("count").textContent=`${count}/${items.length} pagos`;
- document.getElementById("bar").style.width=(count/items.length*100)+"%";
- document.getElementById("tasks").innerHTML=items.map(x=>`<label class="task ${state.paid[x.id]?"done":""}"><input type="checkbox" data-id="${x.id}" ${state.paid[x.id]?"checked":""}><span class="desc"><b>${x.name}</b><small>${state.paid[x.id]?"Pagamento marcado como realizado":"Ainda pendente"}</small></span><span class="amount">${fmt(x.val)}</span></label>`).join("");
- document.getElementById("planned").textContent=fmt(total);
- document.getElementById("paidTotal").textContent=fmt(paid);
- document.getElementById("left").textContent=fmt(p.income-total);
- document.querySelectorAll("#tasks input").forEach(el=>el.addEventListener("change",()=>{state.paid[el.dataset.id]=el.checked;save();render()}));
- document.getElementById("editor").hidden=true;
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),KEY="mpf2";
+const MN=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+const shift=(m,n)=>{const[y,o]=m.split("-").map(Number);return ym(new Date(y,o-1+n,1))};
+const label=m=>{const[y,o]=m.split("-");return MN[o-1]+" "+y},short=m=>{const[y,o]=m.split("-");return MN[o-1].slice(0,3).toLowerCase()+"/"+y.slice(2)};
+const today=()=>{const d=new Date();return ym(d)+"-"+pad(d.getDate())},uid=()=>Math.random().toString(36).slice(2,10),sum=a=>a.reduce((s,x)=>s+x.amt,0);
+let S={tab:"mes",box:"all",incomes:[],expenses:[],bills:[],boxes:[],moves:[]},msg="";
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+S.month=ym(new Date());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function ensure(m){const c=[...S.bills].filter(b=>b.rep&&b.m<m).sort((a,b)=>a.m<b.m?1:-1);let n=0;c.forEach(b=>{if(!S.bills.some(x=>x.rid===b.rid&&x.m===m)){S.bills.push({...b,id:uid(),m,paid:false});n++}});if(n)save()}
+const dueOf=b=>{if(!b.day)return null;const[y,o]=b.m.split("-").map(Number);return new Date(y,o-1,Math.min(b.day,new Date(y,o,0).getDate()))};
+const daysTo=b=>{const d=dueOf(b);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)};
+const dueTxt=b=>{const d=dueOf(b);if(!d)return"Sem vencimento";const n=daysTo(b),dt=pad(d.getDate())+"/"+pad(d.getMonth()+1);return b.paid?"Pago · venc. "+dt:n<0?`Atrasada ${-n} dia(s) · ${dt}`:n===0?"Vence hoje · "+dt:n<=3?`Vence em ${n} dia(s) · ${dt}`:"Vence "+dt};
+const dueCls=b=>{if(b.paid||!b.day)return"";const n=daysTo(b);return n<0?"red":n<=3?"amb":""};
+const alerts=()=>S.bills.filter(b=>!b.paid&&b.day&&daysTo(b)<=3).sort((a,b)=>daysTo(a)-daysTo(b));
+const bt=id=>sum(S.moves.filter(x=>x.box===id));
+// ---------- diálogo ----------
+const dlg=document.createElement("dialog");document.body.appendChild(dlg);
+function ask(title,fields,ok,del){
+ dlg.innerHTML=`<form><h2>${title}</h2>${fields.map(f=>f.t==="check"?`<label class="ck"><input type="checkbox" name="${f.k}" ${f.v?"checked":""}> ${f.l}</label>`:`<label>${f.l}<input name="${f.k}" type="${f.t==="int"?"number":(f.t||"text")}" ${f.t==="number"?'step="0.01" min="0" inputmode="decimal"':""} ${f.t==="int"?'min="1" max="31" inputmode="numeric"':""} value="${esc(f.v)}" ${f.r?"required":""}></label>`).join("")}<div class="actions"><button class="primary">Salvar</button><button type="button" class="secondary" id="cx">Cancelar</button>${del?'<button type="button" class="secondary" id="dl" style="color:var(--red)">Remover</button>':""}</div></form>`;
+ const f=dlg.querySelector("form");
+ f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),o={};fields.forEach(x=>{const v=d.get(x.k);o[x.k]=x.t==="check"?d.has(x.k):x.t==="number"?parseFloat(String(v).replace(",","."))||0:x.t==="int"?(parseInt(v)>=1&&parseInt(v)<=31?parseInt(v):null):String(v||"").trim()});if(ok(o)===false)return;save();dlg.close();render()};
+ dlg.querySelector("#cx").onclick=()=>dlg.close();
+ if(del)dlg.querySelector("#dl").onclick=()=>{if(confirm("Remover este item?")){del();save();dlg.close();render()}};
+ dlg.showModal();
 }
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{state.month=b.dataset.month;save();render()}));
-document.getElementById("editValues").addEventListener("click",()=>{
- const p=plans[state.month],ed=document.getElementById("editor");ed.hidden=false;
- ed.innerHTML=p.items.map(([name,val,id])=>`<div class="debtrow row"><label for="v_${id}" style="flex:1">${name}</label><input id="v_${id}" type="number" min="0" step=".01" value="${amount(id,val).toFixed(2)}" data-value-id="${id}"></div>`).join("")+'<button class="primary" id="saveValues" style="margin-top:12px">Salvar valores</button>';
- document.getElementById("saveValues").addEventListener("click",()=>{ed.querySelectorAll("[data-value-id]").forEach(i=>{state.values[i.dataset.valueId]=Number(i.value)||0});save();render()});
-});
-document.getElementById("reset").addEventListener("click",()=>{if(confirm("Apagar todas as marcações de pagamento? Os valores editados serão mantidos.")){state.paid={};save();render()}});
-render();
-</script>
-<script>
-/* Backup, importação e espelhamento nativo.
-   Carregado DEPOIS de app.js (que permanece inalterado). */
-(function(){
- "use strict";
- var KEY="meuPlanejamentoFinanceiro", APP_ID="meuPlanejamentoFinanceiro";
- var A=window.Android||null;
- var statusEl=document.getElementById("backupStatus");
- function say(msg,ok){statusEl.textContent=msg;statusEl.style.color=ok===false?"var(--red)":"var(--green)";}
-
- var validIds={};
- Object.keys(plans).forEach(function(m){plans[m].items.forEach(function(it){validIds[it[2]]=true;});});
-
- // Valida e normaliza um estado. Retorna null se inválido.
- function sanitize(d){
-  if(!d||typeof d!=="object"||Array.isArray(d))return null;
-  var out={month:"Dezembro",paid:{},values:{}};
-  if(typeof d.month==="string"&&plans[d.month])out.month=d.month;
-  if(d.paid!==undefined){
-   if(!d.paid||typeof d.paid!=="object"||Array.isArray(d.paid))return null;
-   for(var k in d.paid){if(validIds[k]){if(typeof d.paid[k]!=="boolean")return null;out.paid[k]=d.paid[k];}}
-  }
-  if(d.values!==undefined){
-   if(!d.values||typeof d.values!=="object"||Array.isArray(d.values))return null;
-   for(var v in d.values){if(validIds[v]){var n=Number(d.values[v]);if(!isFinite(n)||n<0)return null;out.values[v]=n;}}
-  }
-  return out;
- }
-
- // Salvamento automático: o save() original continua gravando no localStorage;
- // aqui espelhamos também no armazenamento nativo (SharedPreferences).
- var origSave=save;
- save=function(){origSave();mirror();};
- function mirror(){try{if(A)A.mirrorState(JSON.stringify(state));}catch(e){}}
-
- // Restauração: se o WebView perdeu o localStorage, recupera do espelho nativo.
- try{
-  if(A&&!localStorage.getItem(KEY)){
-   var m=A.loadMirror();
-   if(m){var s=sanitize(JSON.parse(m));if(s){state=s;localStorage.setItem(KEY,JSON.stringify(state));render();}}
-  }else if(A){mirror();}
- }catch(e){}
-
- function pad(n){return (n<10?"0":"")+n;}
- function exportBackup(){
-  var now=new Date();
-  var payload={app:APP_ID,version:1,exportedAt:now.toISOString(),data:state};
-  var json=JSON.stringify(payload,null,2);
-  var name="meu-planejamento-backup-"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+".json";
-  if(A){A.exportBackup(json,name);return;}
-  var blob=new Blob([json],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(url);},1000);
-  say("Backup exportado: "+name);
- }
- function applyImport(text){
-  var obj;
-  try{obj=JSON.parse(text);}catch(e){say("Arquivo inválido: não é um JSON.",false);return;}
-  var raw=(obj&&obj.app===APP_ID&&obj.data)?obj.data:obj;
-  var s=sanitize(raw);
-  if(!s){say("Backup inválido ou de outro aplicativo. Nada foi alterado.",false);return;}
-  if(!confirm("Importar este backup? Isso substitui as marcações e valores atuais."))return;
-  state=s;save();render();say("Backup importado com sucesso.");
- }
- // chamados pelo código nativo
- window.__onBackupSaved=function(name){say("Backup salvo: "+name);};
- window.__onBackupError=function(msg){say(msg,false);};
- window.__onImportText=applyImport;
-
- document.getElementById("exportBackup").addEventListener("click",exportBackup);
- document.getElementById("importBackup").addEventListener("click",function(){
-  if(A){A.requestImport();}else{document.getElementById("importFile").click();}
- });
- document.getElementById("importFile").addEventListener("change",function(ev){
-  var f=ev.target.files[0];if(!f)return;
-  var r=new FileReader();r.onload=function(){applyImport(String(r.result));};
-  r.onerror=function(){say("Não foi possível ler o arquivo.",false);};
-  r.readAsText(f);ev.target.value="";
- });
-})();
-</script>
-<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-</body></html>
+// ---------- formulários ----------
+const nameAmt=(title,list,key,item)=>ask(title,[{k:"name",l:"Descrição",v:item?.name,r:1},{k:"amt",l:"Valor (R$)",t:"number",v:item?item.amt.toFixed(2):"",r:1}],o=>{if(!o.name)return false;if(item){item.name=o.name;item.amt=o.amt}else S[list].push({id:uid(),m:S.month,name:o.name,amt:o.amt})},item&&(()=>{S[list]=S[list].filter(x=>x.id!==item.id)}));
+function billForm(b){ask(b?"Editar conta":"Nova conta ou dívida",[{k:"name",l:"Nome",v:b?.name,r:1},{k:"amt",l:"Valor (R$)",t:"number",v:b?b.amt.toFixed(2):"",r:1},{k:"day",l:"Dia do vencimento (opcional, 1 a 31)",t:"int",v:b?.day},{k:"rep",l:"Repetir todo mês",t:"check",v:b?.rep}],o=>{if(!o.name)return false;
+ if(b){b.name=o.name;b.amt=o.amt;b.day=o.day;S.bills.forEach(x=>{if(x.rid===b.rid)x.rep=o.rep})}else S.bills.push({id:uid(),rid:uid(),m:S.month,name:o.name,amt:o.amt,day:o.day,paid:false,rep:o.rep})},
+ b&&(()=>{S.bills=S.bills.filter(x=>x.id!==b.id);S.bills.forEach(x=>{if(x.rid===b.rid)x.rep=false})}))}
+function boxForm(b){ask(b?"Editar caixinha":"Nova caixinha",[{k:"name",l:"Nome",v:b?.name,r:1},{k:"goal",l:"Meta em R$ (opcional)",t:"number",v:b?.goal||""}],o=>{if(!o.name)return false;if(b){b.name=o.name;b.goal=o.goal}else S.boxes.push({id:uid(),name:o.name,goal:o.goal})},b&&(()=>{S.boxes=S.boxes.filter(x=>x.id!==b.id);S.moves=S.moves.filter(x=>x.box!==b.id)}))}
+function moveForm(b,sign){ask((sign>0?"Guardar em ":"Resgatar de ")+esc(b.name),[{k:"amt",l:"Valor (R$)",t:"number",r:1},{k:"date",l:"Data",t:"date",v:today(),r:1}],o=>{if(!(o.amt>0)||!/^\d{4}-\d{2}-\d{2}$/.test(o.date))return false;if(sign<0&&o.amt>bt(b.id)+1e-9){alert("Valor maior que o saldo da caixinha ("+fmt(bt(b.id))+").");return false}S.moves.push({id:uid(),box:b.id,date:o.date,amt:sign*o.amt})})}
+// ---------- telas ----------
+function viewMes(){const m=S.month;ensure(m);const I=S.incomes.filter(x=>x.m===m),E=S.expenses.filter(x=>x.m===m),B=S.bills.filter(x=>x.m===m).sort((a,b)=>(a.day||99)-(b.day||99));
+ const dep=S.moves.filter(x=>x.date.slice(0,7)===m).reduce((s,x)=>s+x.amt,0),inc=sum(I),pg=sum(B.filter(b=>b.paid)),ex=sum(E),left=inc-pg-ex-dep,np=B.filter(b=>b.paid).length,al=alerts();
+ const list=(a,k,e)=>a.length?a.map(x=>`<div class="it"><div class="ed" data-a="${e}" data-i="${x.id}"><span class="desc"><b>${esc(x.name)}</b></span><span class="amount">${fmt(x.amt)}</span></div></div>`).join(""):`<p class="muted">Nada lançado neste mês.</p>`;
+ return (al.length?`<div class="alert ${al.some(b=>daysTo(b)<0)?"r":""}"><b>⚠ Atenção aos vencimentos</b>${al.slice(0,6).map(b=>`<div class="tl"><span>${esc(b.name)}</span><span class="${dueCls(b)}">${dueTxt(b)}</span></div>`).join("")}</div>`:"")+
+ `<div class="card row"><button class="secondary" data-a="mo" data-i="-1">‹</button><b>${label(m)}</b><button class="secondary" data-a="mo" data-i="1">›</button></div>
+ <section class="card"><div class="muted">Saldo do mês</div><div class="big ${left<0?"red":"pos"}">${fmt(left)}</div>
+ <div class="tl muted" style="margin-top:8px"><span>Recebimentos</span><span>${fmt(inc)}</span></div><div class="tl muted"><span>− Contas pagas</span><span>${fmt(pg)}</span></div><div class="tl muted"><span>− Gastos</span><span>${fmt(ex)}</span></div><div class="tl muted"><span>− Guardado em caixinhas</span><span>${fmt(dep)}</span></div>
+ <p class="note muted" style="margin:8px 0 0">Ainda a pagar: <b>${fmt(sum(B.filter(b=>!b.paid)))}</b>. Contas só descontam do saldo quando marcadas como pagas.</p></section>
+ <section class="card"><div class="row"><h2 style="margin:0">Recebimentos</h2><button class="primary" data-a="addInc">+ Adicionar</button></div>${list(I,"incomes","editInc")}</section>
+ <section class="card"><div class="row"><h2 style="margin:0">Contas e dívidas</h2><span class="muted">${np}/${B.length} pagas</span></div><div class="progress"><div class="bar" style="width:${B.length?np/B.length*100:0}%"></div></div>
+ ${B.length?B.map(b=>`<div class="task ${b.paid?"done":""}"><input type="checkbox" data-c="${b.id}" ${b.paid?"checked":""} aria-label="Pago"><div class="ed" data-a="editBill" data-i="${b.id}"><span class="desc"><b>${esc(b.name)}</b><small class="${dueCls(b)}">${dueTxt(b)}${b.rep?" · mensal":""}</small></span><span class="amount">${fmt(b.amt)}</span></div></div>`).join(""):`<p class="muted">Nenhuma conta neste mês.</p>`}
+ <div style="margin-top:10px"><button class="primary" data-a="addBill">+ Adicionar conta</button></div></section>
+ <section class="card"><div class="row"><h2 style="margin:0">Gastos</h2><button class="primary" data-a="addExp">+ Adicionar</button></div>${list(E,"expenses","editExp")}</section>`}
+const COL=["#2447a8","#168451","#a56608","#b42318","#7a3db8","#0e7490","#be185d"];
+function chart(){const ids=S.box==="all"||S.box==="sep"?S.boxes.map(b=>b.id):[S.box],mv=S.moves.filter(x=>ids.includes(x.box));if(!mv.length)return`<p class="muted">Guarde dinheiro em uma caixinha para ver o gráfico de crescimento.</p>`;
+ const ds=mv.map(x=>x.date.slice(0,7)).sort(),cur=ym(new Date()),last=ds[ds.length-1]>cur?ds[ds.length-1]:cur,ms=[];for(let m=shift(ds[0],-1);m<=last;m=shift(m,1))ms.push(m);
+ const groups=S.box==="sep"?S.boxes.map((b,i)=>({n:b.name,ids:[b.id],c:COL[i%COL.length]})):[{n:"Total",ids,c:COL[0]}];
+ const ser=groups.map(g=>({...g,v:ms.map(m=>sum(S.moves.filter(x=>g.ids.includes(x.box)&&x.date.slice(0,7)<=m)))})),mx=Math.max(1,...ser.flatMap(s=>s.v)),W=320,H=170,L=46,R=10,T=10,B=24,X=i=>L+(W-L-R)*i/(ms.length-1),Y=v=>T+(H-T-B)*(1-v/mx);
+ return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de crescimento"><line x1="${L}" y1="${Y(0)}" x2="${W-R}" y2="${Y(0)}" stroke="#e5e9f0"/><line x1="${L}" y1="${Y(mx)}" x2="${W-R}" y2="${Y(mx)}" stroke="#e5e9f0" stroke-dasharray="3"/><text x="${L-4}" y="${Y(0)+3}" text-anchor="end">0</text><text x="${L-4}" y="${Y(mx)+3}" text-anchor="end">${Math.round(mx).toLocaleString("pt-BR")}</text><text x="${L}" y="${H-6}">${short(ms[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${short(ms[ms.length-1])}</text>${ser.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" points="${s.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/><circle cx="${X(ms.length-1)}" cy="${Y(s.v[ms.length-1])}" r="3.5" fill="${s.c}"/>`).join("")}</svg>`+(S.box==="sep"?`<div class="actions" style="margin-top:6px">${ser.map(s=>`<small><b style="color:${s.c}">●</b> ${esc(s.n)} ${fmt(s.v[s.v.length-1])}</small>`).join("")}</div>`:"")}
+function viewCx(){const tot=sum(S.moves);return`<section class="card"><div class="muted">Total guardado</div><div class="big pos">${fmt(tot)}</div><p class="note muted" style="margin:6px 0 0">Valores guardados saem do saldo do mês da data do depósito; resgates voltam para ele.</p></section>
+ <section class="card"><div class="row"><h2 style="margin:0">Crescimento</h2><select id="flt" style="width:auto"><option value="all">Todas juntas</option><option value="sep" ${S.box==="sep"?"selected":""}>Separadas</option>${S.boxes.map(b=>`<option value="${b.id}" ${S.box===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div><div style="margin-top:10px">${chart()}</div></section>`+
+ S.boxes.map(b=>{const t=bt(b.id),g=b.goal||0;return`<section class="card"><div class="row"><b>${esc(b.name)}</b><b>${fmt(t)}</b></div>${g?`<div class="progress"><div class="bar" style="width:${Math.min(100,t/g*100)}%"></div></div><small class="muted">Meta ${fmt(g)} · ${t>=g?"alcançada!":"faltam "+fmt(g-t)}</small>`:""}<div class="actions" style="margin-top:10px"><button class="primary" data-a="dep" data-i="${b.id}">Guardar</button><button class="secondary" data-a="wd" data-i="${b.id}">Resgatar</button><button class="secondary" data-a="editBox" data-i="${b.id}">Editar</button></div></section>`}).join("")+
+ `<button class="primary" data-a="addBox" style="justify-self:start">+ Nova caixinha</button>`}
+function viewBk(){return`<section class="card"><h2>Backup dos dados</h2><p class="muted">Exporte um arquivo JSON com tudo (recebimentos, contas, gastos e caixinhas) ou importe um backup. Faça backup de tempos em tempos: se limpar os dados do navegador, os dados do app somem.</p><div class="actions"><button class="primary" data-a="exp">Exportar backup</button><button class="secondary" data-a="imp">Importar backup</button></div><p class="note" id="st" role="status" style="margin-top:10px">${esc(msg)}</p></section>`}
+function render(){S.tab=S.tab||"mes";$("#app").innerHTML=S.tab==="mes"?viewMes():S.tab==="cx"?viewCx():viewBk();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.i===S.tab))}
+// ---------- backup ----------
+const T={incomes:"id m name amt",expenses:"id m name amt",bills:"id rid m name amt",boxes:"id name",moves:"id box date amt"};
+function clean(d){if(!d||typeof d!=="object"||!Object.keys(T).some(k=>Array.isArray(d[k])))return null;const o={};
+ for(const k in T)o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x==="object"&&T[k].split(" ").every(f=>["amt"].includes(f)?Number.isFinite(x[f]):typeof x[f]==="string")&&(x.m===undefined||/^\d{4}-\d{2}$/.test(x.m))&&(x.date===undefined||/^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+ o.bills=o.bills.map(x=>({...x,paid:!!x.paid,rep:!!x.rep,day:Number.isInteger(x.day)&&x.day>=1&&x.day<=31?x.day:null}));o.boxes=o.boxes.map(x=>({...x,goal:Number.isFinite(x.goal)?x.goal:0}));return o}
+function doImport(txt){let o;try{o=JSON.parse(txt)}catch(e){msg="Arquivo inválido: não é um JSON.";return render()}
+ const c=clean(o&&o.app==="meuPlanejamentoFinanceiro2"?o.data:null);if(!c){msg="Backup inválido ou de outra versão do app. Nada foi alterado.";return render()}
+ if(!confirm("Importar este backup? Isso substitui todos os dados atuais."))return;Object.assign(S,c);save();msg="Backup importado com sucesso.";render()}
+// ---------- ações ----------
+const f=(l,i)=>S[l].find(x=>x.id===i);
+const act={tab:i=>{S.tab=i;msg=""},mo:i=>{S.month=shift(S.month,+i)},addInc:()=>nameAmt("Novo recebimento","incomes"),editInc:i=>nameAmt("Editar recebimento","incomes",0,f("incomes",i)),addExp:()=>nameAmt("Novo gasto","expenses"),editExp:i=>nameAmt("Editar gasto","expenses",0,f("expenses",i)),
+ addBill:()=>billForm(),editBill:i=>billForm(f("bills",i)),addBox:()=>boxForm(),editBox:i=>boxForm(f("boxes",i)),dep:i=>moveForm(f("boxes",i),1),wd:i=>moveForm(f("boxes",i),-1),
+ exp:()=>{const n=new Date(),nm=`meu-planejamento-backup-${ym(n)}-${pad(n.getDate())}.json`,{incomes,expenses,bills,boxes,moves}=S,j=JSON.stringify({app:"meuPlanejamentoFinanceiro2",version:2,exportedAt:n.toISOString(),data:{incomes,expenses,bills,boxes,moves}},null,2),u=URL.createObjectURL(new Blob([j],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);msg="Backup exportado: "+nm},
+ imp:()=>$("#imp").click()};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(a&&act[a.dataset.a]){act[a.dataset.a](a.dataset.i);if(!dlg.open)render();save()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.c){const b=f("bills",t.dataset.c);if(b){b.paid=t.checked;save();render()}}else if(t.id==="flt"){S.box=t.value;render()}else if(t.id==="imp"&&t.files[0]){const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(t.files[0]);t.value=""}});
+ensure(S.month);ensure(shift(S.month,1));render();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
